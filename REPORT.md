@@ -1,6 +1,5 @@
 # REPORT: Golden Case G-01 — BS-8, параметр `skip`
 
-Дата: 2026-12-22. Задание: Golden Dataset G-01 (`eval/golden.md`), критерии — `eval/judge.md`.
 
 ## 1. Цель задания
 
