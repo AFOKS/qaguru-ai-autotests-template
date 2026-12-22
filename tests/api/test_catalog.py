@@ -17,6 +17,29 @@ def test_limit_outside_range_rejected(api, limit):
     assert_validation_error(response, "limit")
 
 
+@allure.title("Каталог: skip=0 - выдача с первой книги, ничего не пропущено")
+@pytest.mark.req("BS-8")
+def test_skip_zero_returns_first_page(api, books):
+    token = books.payload()["title"]
+    created = {books.book(title=f"{token} {price}", price=price)["id"]
+               for price in (100, 200, 300)}
+
+    response = api.list_books(search=token, skip=0, limit=100)
+
+    assert_status(response, 200)
+    body = response.json()
+    assert body["total"] == len(created)
+    assert {item["id"] for item in body["items"]} == created
+
+
+@allure.title("Каталог: skip=-1 - ошибка 422 по полю skip")
+@pytest.mark.req("BS-8")
+def test_negative_skip_rejected(api):
+    response = api.list_books(skip=-1)
+
+    assert_validation_error(response, "skip")
+
+
 @allure.title("Каталог: цена ровно на границах фильтра - книги в выдаче")
 @pytest.mark.req("BS-9")
 def test_price_filter_bounds_inclusive(api, books):
