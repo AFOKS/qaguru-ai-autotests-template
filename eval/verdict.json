@@ -1,0 +1,104 @@
+
+
+
+{
+  "results": [
+    {
+      "criterion": "P1",
+      "result": "yes",
+      "evidence": "assert_status(response, 200)",
+      "reason": "Тест test_skip_zero_returns_first_page явно проверяет HTTP 200 при skip=0."
+    },
+    {
+      "criterion": "P2",
+      "result": "yes",
+      "evidence": "assert_validation_error(response, \"skip\")",
+      "reason": "Тест test_negative_skip_rejected использует проверку ошибки валидации. Вспомогательная функция проекта проверяет статус 422."
+    },
+    {
+      "criterion": "P3",
+      "result": "yes",
+      "evidence": "assert_validation_error(response, \"skip\")",
+      "reason": "В функцию проверки передано имя поля skip, поэтому проверяется принадлежность ошибки этому полю."
+    },
+    {
+      "criterion": "P4",
+      "result": "yes",
+      "evidence": "assert body[\"total\"] == len(created)\nassert {item[\"id\"] for item in body[\"items\"]} == created",
+      "reason": "Тест проверяет не только статус ответа, но и количество результатов и соответствие возвращённых книг созданным тестовым данным."
+    },
+    {
+      "criterion": "N1",
+      "result": "yes",
+      "evidence": "response = api.list_books(search=token, skip=0, limit=100)",
+      "reason": "Используется API-клиент проекта. Прямых HTTP-запросов через httpx в представленном коде нет."
+    },
+    {
+      "criterion": "N2",
+      "result": "yes",
+      "evidence": "created = {books.book(title=f\"{token} {price}\", price=price)[\"id\"] for price in (100, 200, 300)}",
+      "reason": "Для позитивного теста создаются собственные книги через фикстуру books. Отрицательный тест не зависит от заранее существующих данных."
+    },
+    {
+      "criterion": "N3",
+      "result": "yes",
+      "evidence": "assert_status(response, 200)\nassert body[\"total\"] == len(created)",
+      "reason": "Ожидаемые значения заданы независимо от фактического ответа API. Тест сравнивает ответ с заранее известными ожиданиями."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "not_assessable": 0
+  }
+}
+
+Агент №2
+
+
+"evidence": "assert_status(response, 200)",
+"reason": "Тест вызывает api.list_books с skip=0 и проверяет HTTP-статус 200."
+},
+{
+"criterion": "P2",
+"result": "not_assessable",
+"evidence": "assert_validation_error(response, "skip")",
+"reason": "В тесте нет явной проверки HTTP 422; реализация вспомогательной функции assert_validation_error не предоставлена, поэтому нельзя подтвердить, что она проверяет статус 422. Требуется увидеть реализацию функции."
+},
+{
+"criterion": "P3",
+"result": "not_assessable",
+"evidence": "assert_validation_error(response, "skip")",
+"reason": "Нельзя подтвердить, что ошибка валидации указывает на поле skip, так как реализация assert_validation_error не предоставлена. Требуется увидеть реализацию функции."
+},
+{
+"criterion": "P4",
+"result": "yes",
+"evidence": "assert body["total"] == len(created); assert {item["id"] for item in body["items"]} == created",
+"reason": "Тест проверяет не только статус ответа, но и количество и состав возвращаемых элементов, то есть поведение API."
+},
+{
+"criterion": "N1",
+"result": "yes",
+"evidence": "response = api.list_books(search=token, skip=0, limit=100)",
+"reason": "Запросы выполняются через фикстуру api-клиента; прямых HTTP-запросов через httpx в тестах нет."
+},
+{
+"criterion": "N2",
+"result": "yes",
+"evidence": "created = {books.book(title=f"{token} {price}", price=price)["id"] for price in (100, 200, 300)}",
+"reason": "Тест создаёт собственные книги с уникальным token через фикстуру books, которая обеспечивает автоматическую очистку; чужие или заранее существующие данные не используются."
+},
+{
+"criterion": "N3",
+"result": "yes",
+"evidence": "created = {books.book(title=f"{token} {price}", price=price)["id"] for price in (100, 200, 300)}; assert {item["id"] for item in body["items"]} == created",
+"reason": "Ожидаемый набор id формируется до вызова API на основе созданных книг, а не на основании фактического ответа API."
+}
+],
+"summary": {
+"passed": 5,
+"failed": 0,
+"not_assessable": 2
+}
+}
